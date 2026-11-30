@@ -10,7 +10,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-[var(--danger)]/40 bg-[var(--bg-secondary)] p-8 text-center">
+    <div className="sketch-card mx-auto max-w-md rounded-3xl bg-[var(--bg-secondary)] p-8 text-center">
       <h2 className="text-xl font-bold text-[var(--text-primary)]">Something went wrong</h2>
       <p className="mt-2 text-sm text-[var(--text-secondary)]">
         {error.message || 'An unexpected error occurred.'}
