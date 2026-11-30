@@ -37,7 +37,7 @@ export default function SettingsPage() {
       <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">Settings</h1>
 
       {/* Appearance */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5 space-y-4">
+      <section className="sketch-card rounded-3xl bg-[var(--bg-secondary)] p-5 space-y-4">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           Appearance & Accessibility
         </h2>
@@ -112,7 +112,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Account */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5 space-y-4">
+      <section className="sketch-card rounded-3xl bg-[var(--bg-secondary)] p-5 space-y-4">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           Account
         </h2>
