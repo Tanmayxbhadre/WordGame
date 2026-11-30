@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Award, Flame, Trophy } from 'lucide-react';
+import { Award, Check, Flame, Pencil, Trophy, X } from 'lucide-react';
 import type { PlayerStatsResponse } from '@wordshift/shared-types';
 import { apiFetch } from '@/lib/api-client';
 
@@ -11,6 +11,10 @@ export default function ProfilePage() {
   const router = useRouter();
   const [stats, setStats] = useState<PlayerStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const [renameErr, setRenameErr] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     apiFetch<PlayerStatsResponse>('/api/player/stats').then((res) => {
@@ -50,13 +54,81 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       {/* Header Card */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6">
+      <div className="sketch-card flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[var(--bg-secondary)] p-6">
         <div className="flex items-center gap-4">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent)]/15 text-lg font-bold text-[var(--accent)]">
             {profile.username.slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <h1 className="text-xl font-bold text-[var(--text-primary)]">{profile.username}</h1>
+            {editing ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setRenameErr(null);
+                  setSaving(true);
+                  const res = await apiFetch<{ profile: PlayerStatsResponse['profile'] }>(
+                    '/api/player/profile',
+                    {
+                      method: 'PATCH',
+                      body: JSON.stringify({ username: nameDraft }),
+                    }
+                  );
+                  setSaving(false);
+                  if (!res.ok) {
+                    setRenameErr(res.error.message);
+                    return;
+                  }
+                  setStats({ ...stats, profile: res.data.profile });
+                  setEditing(false);
+                }}
+                className="flex items-center gap-2"
+              >
+                <input
+                  type="text"
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  maxLength={20}
+                  autoFocus
+                  className="rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-1 text-sm font-bold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                />
+                <button
+                  type="submit"
+                  disabled={saving}
+                  aria-label="Save name"
+                  className="sketch-btn flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--success)] text-white"
+                >
+                  <Check className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing(false);
+                    setRenameErr(null);
+                  }}
+                  aria-label="Cancel"
+                  className="sketch-btn flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </form>
+            ) : (
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl font-bold text-[var(--text-primary)]">{profile.username}</h1>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNameDraft(profile.username);
+                    setRenameErr(null);
+                    setEditing(true);
+                  }}
+                  aria-label="Rename"
+                  className="rounded-lg p-1 text-[var(--text-muted)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+            {renameErr && <p className="mt-1 text-xs font-semibold text-[var(--danger)]">{renameErr}</p>}
             <p className="text-xs text-[var(--text-secondary)]">
               Member since {new Date(profile.created_at).toLocaleDateString()}
             </p>
