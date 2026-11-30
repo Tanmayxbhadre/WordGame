@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-8 text-center">
+    <div className="sketch-card mx-auto max-w-md rounded-3xl bg-[var(--bg-secondary)] p-8 text-center">
       <p className="font-mono text-sm font-bold text-[var(--accent)]">404</p>
       <h1 className="mt-2 text-2xl font-bold text-[var(--text-primary)]">Page not found</h1>
       <p className="mt-2 text-sm text-[var(--text-secondary)]">
