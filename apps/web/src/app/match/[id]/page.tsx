@@ -158,6 +158,18 @@ export default function MatchPage() {
     }
   };
 
+  const handleRename = async (newName: string): Promise<string | null> => {
+    const res = await apiFetch<{ profile: { username: string } }>('/api/player/profile', {
+      method: 'PATCH',
+      body: JSON.stringify({ username: newName }),
+    });
+    if (!res.ok) {
+      return res.error.message;
+    }
+    await fetchSnapshot();
+    return null;
+  };
+
   const handleSubmitMove = async (word: string) => {
     if (!snapshot) return;
     setBusy(true);
@@ -263,6 +275,7 @@ export default function MatchPage() {
         onSetReady={handleSetReady}
         onStartMatch={handleStartMatch}
         onLeaveLobby={handleLeaveLobby}
+        onRename={handleRename}
         busy={busy}
       />
     );
