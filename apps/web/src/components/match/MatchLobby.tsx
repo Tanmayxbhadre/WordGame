@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, Copy, LogOut, Play, Share2, Users } from 'lucide-react';
+import { Check, Copy, LogOut, Pencil, Play, Share2, Users, X } from 'lucide-react';
 import type { MatchStateSnapshot } from '@wordshift/shared-types';
 
 interface MatchLobbyProps {
@@ -10,6 +10,7 @@ interface MatchLobbyProps {
   onSetReady: (ready: boolean) => Promise<void>;
   onStartMatch: () => Promise<void>;
   onLeaveLobby: () => Promise<void>;
+  onRename: (newName: string) => Promise<string | null>;
   busy: boolean;
 }
 
@@ -19,9 +20,14 @@ export function MatchLobby({
   onSetReady,
   onStartMatch,
   onLeaveLobby,
+  onRename,
   busy,
 }: MatchLobbyProps) {
   const [copied, setCopied] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
   const { match, players } = snapshot;
 
   const me = players.find((p) => p.player_id === currentUserId);
@@ -139,19 +145,85 @@ export function MatchLobby({
               </div>
 
               {player ? (
-                <div className="mt-3 flex items-center gap-2.5">
-                  <div className="sketch-btn flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-sm font-black text-white">
-                    {player.username.slice(0, 2).toUpperCase()}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-extrabold text-[var(--text-primary)]">
-                      {player.username}
-                      {player.player_id === currentUserId ? ' (You)' : ''}
-                    </p>
-                    <p className="text-xs text-[var(--text-secondary)]">
-                      {player.is_connected ? 'Online' : 'Offline'}
-                    </p>
-                  </div>
+                <div className="mt-3">
+                  {player.player_id === currentUserId && editingName ? (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        setRenameError(null);
+                        setSavingName(true);
+                        const err = await onRename(nameDraft);
+                        setSavingName(false);
+                        if (err) setRenameError(err);
+                        else setEditingName(false);
+                      }}
+                      className="flex items-center gap-1.5"
+                    >
+                      <input
+                        type="text"
+                        value={nameDraft}
+                        onChange={(e) => setNameDraft(e.target.value)}
+                        maxLength={20}
+                        autoFocus
+                        aria-label="New display name"
+                        className="min-w-0 flex-1 rounded-lg border-2 border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2.5 py-1 text-xs font-bold text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={savingName}
+                        aria-label="Save name"
+                        className="sketch-btn flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--success)] text-white"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingName(false);
+                          setRenameError(null);
+                        }}
+                        aria-label="Cancel rename"
+                        className="sketch-btn flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="flex items-center gap-2.5">
+                      <div className="sketch-btn flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-sm font-black text-white">
+                        {player.username.slice(0, 2).toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <p className="truncate text-sm font-extrabold text-[var(--text-primary)]">
+                            {player.username}
+                            {player.player_id === currentUserId ? ' (You)' : ''}
+                          </p>
+                          {player.player_id === currentUserId && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNameDraft(player.username);
+                                setRenameError(null);
+                                setEditingName(true);
+                              }}
+                              aria-label="Rename"
+                              title="Rename"
+                              className="rounded-md p-1 text-[var(--text-muted)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-xs text-[var(--text-secondary)]">
+                          {player.is_connected ? 'Online' : 'Offline'}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  {player.player_id === currentUserId && renameError && (
+                    <p className="mt-1.5 text-[11px] font-bold text-[var(--danger)]">{renameError}</p>
+                  )}
                 </div>
               ) : (
                 <div className="mt-3 flex items-center gap-2 text-sm font-medium text-[var(--text-muted)]">
